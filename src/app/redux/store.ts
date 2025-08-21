@@ -9,7 +9,6 @@ import { deliveryCommonReducer, deliveryOptionsReducer } from "./features/delive
 import { ordersReducer } from "./features/orders/orderSlice";
 import { notificationsReducer } from "./features/notification/notificationSlice";
 import { transactionsReducer } from "./features/transaction/transactionSlice";
-import { customersReducer } from "./features/Customers/customerSlice";
 import { dashboardReducer } from "./features/dashboard/dashbaordSlice";
 import { categoriesReducer } from "./features/categories/categoriesSlice";
 import { serviceIconsReducer } from "./features/icons/iconsSlice";
@@ -31,7 +30,6 @@ const rootReducer = combineReducers({
   notificationsSlice: notificationsReducer, 
   ordersSlice: ordersReducer,
   transactionsSlice: transactionsReducer,
-  customerSlice: customersReducer,
   dashboardSlice: dashboardReducer,
   categoriesSlice: categoriesReducer,
   serviceIconsSlice: serviceIconsReducer,

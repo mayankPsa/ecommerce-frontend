@@ -12,13 +12,13 @@ import { useNavigate } from "react-router-dom";
 import { FaPlus } from "react-icons/fa";
 import "./style.scss";
 
-const Partners = () => {
+const Customers = () => {
     const dispatch: any = useDispatch();
     const navigate = useNavigate();
     const users = useSelector((state: any) => state.userSlice.users);
     const state = useSelector((state: any) => state.userSlice);
     const { usersPerPage, currentPage } = useSelector((state: any) => state.userCommonSlice);
-    const headers = ["Image", "Name", "Email", "Phone", "View", "Edit", "Services"];
+    const headers = ["Image", "Name", "email", "phone", "View", "Edit"];
     const className = "mb-5 mb-xl-8";
     const totalPages = Math.ceil(state.pagination.totalRecords / usersPerPage);
 
@@ -70,7 +70,7 @@ const Partners = () => {
             <div className={`card ${className}`}>
                 <div className="card-header border-0 py-3 align-items-center">
                     <h3 className="card-title align-items-start mb-0 mt-0 flex-column">
-                        <span className="card-label fw-bold fs-3 ">Partners</span>
+                        <span className="card-label fw-bold fs-3 ">Customers</span>
                     </h3>
                     <div className="d-flex gap-2">
                         {/* <SearchBar
@@ -78,15 +78,13 @@ const Partners = () => {
                             onSearch={handleSearch}
                         /> */}
                         
-                        {(users?.length === 0) && (
+                       
                         <button
-                            className={`gradient-primary text-white ${users?.length === 1 ? 'disabled-btn' : ''}`}
+                            className={`gradient-primary text-white`}
                             onClick={createTestAccount}
-                            disabled={users?.length === 1}
                         >
                             <FaPlus className="bi bi-plus-lg me-2" /> Create Account
                         </button>
-                        )}
 
                     </div>
                 </div>
@@ -117,4 +115,4 @@ const Partners = () => {
     );
 };
 
-export { Partners };
+export { Customers };

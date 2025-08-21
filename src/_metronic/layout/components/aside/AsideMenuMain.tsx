@@ -15,18 +15,19 @@ export function AsideMenuMain() {
     <>
       {/* <AsideMenuItem to='/categories' title='Categories' hasBullet={true} /> */}
       <AsideMenuItem to='/dashboard' title='Dashboard' hasBullet={true} />
-      <AsideMenuItem to='/orders' title='Orders' hasBullet={true} />
+      <AsideMenuItem to='/partners' title='Customers' hasBullet={true} />
       <AsideMenuItem to='/categories' title='Manage Service' hasBullet={true} />
-      <AsideMenuItem to='/settings' title='Service Fees' hasBullet={true} />
-      <AsideMenuItem to='/serviceIcon' title='Services Icons' hasBullet={true} />
-      <AsideMenuItem to='/customers' title='Customers' hasBullet={true} />
-      <AsideMenuItem to='/partners' title='Partners' hasBullet={true} />
-      <AsideMenuItem to='/peakupTiming' title='Laundry Peakup Timings' hasBullet={true} />
-      <AsideMenuItem to='/deliveryoptions' title='Delivery Types' hasBullet={true} />
+      <AsideMenuItem to='/orders' title='Orders' hasBullet={true} />
+      {/* <AsideMenuItem to='/settings' title='Service Fees' hasBullet={true} /> */}
+      {/* <AsideMenuItem to='/serviceIcon' title='Services Icons' hasBullet={true} /> */}
+      {/* <AsideMenuItem to='/customers' title='Customers' hasBullet={true} /> */}
+      
+      {/* <AsideMenuItem to='/peakupTiming' title='Laundry Peakup Timings' hasBullet={true} /> */}
+      {/* <AsideMenuItem to='/deliveryoptions' title='Delivery Types' hasBullet={true} /> */}
       <AsideMenuItem to='/transactions' title='Transactions' hasBullet={true} />
       <AsideMenuItem to='/cms' title='Content Management' hasBullet={true} />
-      <AsideMenuItem to='/notifications' title='Notifications' hasBullet={true} />
-      <AsideMenuItem to='/contactus' title='Contact Us' hasBullet={true} />
+      {/* <AsideMenuItem to='/notifications' title='Notifications' hasBullet={true} /> */}
+      {/* <AsideMenuItem to='/contactus' title='Contact Us' hasBullet={true} /> */}
     
       {/* <AsideMenuItem to='/test-events' title='Test Events' hasBullet={true} /> */}
 

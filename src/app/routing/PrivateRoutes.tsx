@@ -6,16 +6,15 @@ import { MenuTestPage } from '../pages/MenuTestPage'
 import { getCSSVariableValue } from '../../_metronic/assets/ts/_utils'
 import { WithChildren } from '../../_metronic/helpers'
 import BuilderPageWrapper from '../pages/layout-builder/BuilderPageWrapper'
-import { UserDetail } from '../pages/Partners/partnerDetail'
-import { PartnerForm } from '../pages/Partners/partnerForm'
-import { Partners } from '../pages/Partners/partners'
+import { UserDetail } from '../pages/Customers/customerDetail'
+import { CustomerForm } from '../pages/Customers/customerForm'
+import { Customers } from '../pages/Customers/customers'
 import { Settings } from '../pages/Settings/Settings'
 import { DeliveryOptions } from '../pages/DeliveryOptions/deliveryOptions'
 import { OptionForm } from '../pages/DeliveryOptions/deliveryOptionsForm'
 import { Notifications } from '../pages/Notifications/Notification'
 import { Orders } from '../pages/Orders/Orders'
 import { Transactions } from '../pages/Transactions/Transactions'
-import { Customers } from '../pages/Customers/Customers'
 import DashboardWrapper from '../pages/dashboard/DashboardWrapper'
 import { Categories } from '../pages/Categories/Categories'
 import ChangePasswordForm from '../pages/changePassword/ChangePassword'
@@ -49,7 +48,7 @@ const PrivateRoutes = () => {
           path="partners*"
           element={
             <SuspensedView>
-              <Partners />
+              <Customers />
             </SuspensedView>
           }
         />
@@ -94,7 +93,7 @@ const PrivateRoutes = () => {
           path="partners/edit/:id"
           element={
             <SuspensedView>
-              <PartnerForm />
+              <CustomerForm />
             </SuspensedView>
           }
         />
@@ -103,7 +102,7 @@ const PrivateRoutes = () => {
           path="partners/add"
           element={
             <SuspensedView>
-              <PartnerForm />
+              <CustomerForm />
             </SuspensedView>
           }
         />
@@ -149,15 +148,6 @@ const PrivateRoutes = () => {
           element={
             <SuspensedView>
               <Transactions />
-            </SuspensedView>
-          }
-        />
-
-        <Route
-          path="customers*"
-          element={
-            <SuspensedView>
-              <Customers />
             </SuspensedView>
           }
         />

@@ -5,28 +5,25 @@ import { createPartnerAccount, FetchDetailById, updateUserDetail } from '../../r
 import { ErrorMessage, Field, Form, FormikProvider, useFormik } from 'formik';
 import * as Yup from 'yup';
 import {
-    CLOSING_VALIDATION,
     EMAIL_ERR,
     emailRegex,
     IMAGE_BASE_URL,
     INVALID_PHONE_NUMBER,
-    IS_AFTER_OPENING,
     NAME,
     phoneRegex,
     REQUIRED
 } from '../../../_metronic/helpers/crud-helper/consts';
 import FieldInputText from '../../modules/common/FieldInputText';
 import FieldAddressInput from '../../modules/common/FieldAddressInput';
-import FieldTimeInput from '../../modules/common/FieldTimeInput';
 import BackButton from '../../modules/common/BackButton';
+
 declare global {
     interface Window {
         fileInput: HTMLInputElement | null;
     }
 }
 
-
-const PartnerForm = () => {
+const CustomerForm = () => {
     const dispatch: any = useDispatch();
     const navigate = useNavigate();
     const { id } = useParams();
@@ -38,38 +35,31 @@ const PartnerForm = () => {
 
     const formInitialValues = {
         email: selectedUser?.email || '',
-        name: selectedUser?.name || '',
-        laundryName: selectedUser?.laundryName || '',
-        phoneNumber: selectedUser?.phone || '',
-        openingTime: selectedUser?.openingTime || '',
-        closingTime: selectedUser?.closingTime || '',
+        firstName: selectedUser?.firstName || '',
+        lastName: selectedUser?.lastName || '',
+        phone: selectedUser?.phone || '',
+        profile: selectedUser?.profile || '',
+        address: selectedUser?.address || '',
         street: selectedUser?.street || '',
         city: selectedUser?.city || '',
         state: selectedUser?.state || '',
-        address: selectedUser?.address || '',
-        postalCode: selectedUser?.postalCode || '',
-        photos: selectedUser?.photos || [],
+        country: selectedUser?.country || '',
+        zipCode: selectedUser?.zipCode || '',
+        addressType: selectedUser?.addressType || 'home',
         location: selectedUser?.location || { type: 'Point', coordinates: [0, 0] },
     };
 
     const formValidation = Yup.object().shape({
         email: Yup.string().matches(emailRegex, EMAIL_ERR).required(REQUIRED),
-        name: Yup.string().max(30, NAME).required(REQUIRED),
-        laundryName: Yup.string().max(30, NAME).required(REQUIRED),
-        phoneNumber: Yup.string().matches(phoneRegex, INVALID_PHONE_NUMBER).required(REQUIRED),
-        openingTime: Yup.string().required(REQUIRED),
-        closingTime: Yup.string()
-            .required(REQUIRED)
-            .test(IS_AFTER_OPENING, CLOSING_VALIDATION, function (closingTime) {
-                const { openingTime } = this.parent;
-                if (!openingTime || !closingTime) return true;
-                return new Date(`1970-01-01T${closingTime}`) > new Date(`1970-01-01T${openingTime}`);
-            }),
+        firstName: Yup.string().max(30, NAME).required(REQUIRED),
+        lastName: Yup.string().max(30, NAME).required(REQUIRED),
+        phone: Yup.string().matches(phoneRegex, INVALID_PHONE_NUMBER).required(REQUIRED),
+        profile: Yup.mixed().required("Profile picture is required"),
         street: Yup.string().required(REQUIRED),
         city: Yup.string().required(REQUIRED),
         state: Yup.string().required(REQUIRED),
-        postalCode: Yup.string().required(REQUIRED),
-        photos: Yup.mixed().required("Profile picture is required"),
+        country: Yup.string().required(REQUIRED),
+        zipCode: Yup.string().required(REQUIRED),
         address: Yup.string()
             .required(REQUIRED)
             .test('is-valid-address', 'Please select a valid address from suggestions.', function (value) {
@@ -79,7 +69,6 @@ const PartnerForm = () => {
                     location.coordinates[0] !== 0 &&
                     location.coordinates[1] !== 0;
             }),
-
     });
 
     const formik = useFormik({
@@ -93,7 +82,6 @@ const PartnerForm = () => {
                 });
                 let data = {
                     values: formData,
-                    // userId: id,
                     navigate: navigate
                 };
                 if (id) {
@@ -102,7 +90,6 @@ const PartnerForm = () => {
                 } else {
                     dispatch(createPartnerAccount(data));
                 }
-
             } catch (error) {
                 console.error("Submit error:", error);
             }
@@ -110,18 +97,8 @@ const PartnerForm = () => {
     });
 
     const appendField = (formData, key, value) => {
-        if (key === "photos" && Array.isArray(value)) {
-            value.forEach((item, index) => {
-                if (item instanceof File || item instanceof Blob) {
-                    formData.append(`photos`, item);
-                } else {
-                    appendField(formData, `photos`, item);
-                }
-            });
-        } else if (Array.isArray(value)) {
-            value.forEach((item, index) => {
-                appendField(formData, `${key}[${index}]`, item);
-            });
+        if (key === "profile" && value instanceof File) {
+            formData.append("profile", value);
         } else if (typeof value === "object" && value !== null) {
             Object.keys(value).forEach((subKey) => {
                 appendField(formData, `${key}[${subKey}]`, value[subKey]);
@@ -134,36 +111,24 @@ const PartnerForm = () => {
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = e.target.files;
         if (files && files.length > 0) {
-            const fileList = Array.from(files);
-            formik.setFieldValue("photos", fileList);
-            setFileName(fileList[0].name); // ✅ No TS error
+            const file = files[0];
+            formik.setFieldValue("profile", file);
+            setFileName(file.name);
 
             const reader = new FileReader();
             reader.onloadend = () => {
-                const base64Image = reader.result as string;
-                setPreviewImg(base64Image);
+                setPreviewImg(reader.result as string);
             };
-            reader.readAsDataURL(fileList[0]);
+            reader.readAsDataURL(file);
         }
     };
 
-
-    const handleLoad = (autoCompleteInstance: any) => {
-        setAutocomplete(autoCompleteInstance);
-    };
+    const handleLoad = (autoCompleteInstance: any) => setAutocomplete(autoCompleteInstance);
 
     const handlePlaceChanged = () => {
         const place = autocomplete.getPlace();
         const location = place.geometry?.location;
         if (!location || !place.address_components) return;
-
-        const components = place.address_components;
-        if (!place || !location || !components) {
-            formik.setFieldValue("location", { type: "Point", coordinates: [0, 0] });
-            formik.setFieldValue("address", '');
-            formik.setFieldError("address", "Please select a valid address from suggestions.");
-            return;
-        }
 
         const lat = location.lat();
         const lng = location.lng();
@@ -175,31 +140,14 @@ const PartnerForm = () => {
         };
 
         const addressComponents: any = {};
-
         place.address_components.forEach((component: any) => {
             const types = component.types;
-
-            if (types.includes('street_number')) {
-                addressComponents.street_number = component.long_name;
-            }
-            if (types.includes('route')) {
-                addressComponents.route = component.long_name;
-            }
-            if (types.includes('locality')) {
-                addressComponents.city = component.long_name;
-            }
-            if (types.includes('sublocality') || types.includes('sublocality_level_1')) {
-                addressComponents.city = addressComponents.city || component.long_name;
-            }
-            if (types.includes('administrative_area_level_2')) {
-                addressComponents.city = addressComponents.city || component.long_name;
-            }
-            if (types.includes('administrative_area_level_1')) {
-                addressComponents.state = component.long_name;
-            }
-            if (types.includes('postal_code')) {
-                addressComponents.postalCode = component.long_name;
-            }
+            if (types.includes('street_number')) addressComponents.street_number = component.long_name;
+            if (types.includes('route')) addressComponents.route = component.long_name;
+            if (types.includes('locality')) addressComponents.city = component.long_name;
+            if (types.includes('administrative_area_level_1')) addressComponents.state = component.long_name;
+            if (types.includes('country')) addressComponents.country = component.long_name;
+            if (types.includes('postal_code')) addressComponents.zipCode = component.long_name;
         });
 
         const fullStreet = `${addressComponents.street_number || ''} ${addressComponents.route || place.name || ''}`.trim();
@@ -209,21 +157,8 @@ const PartnerForm = () => {
         formik.setFieldValue("street", fullStreet);
         formik.setFieldValue("city", addressComponents.city || '');
         formik.setFieldValue("state", addressComponents.state || '');
-        formik.setFieldValue("postalCode", addressComponents.postalCode || '');
-
-        if (!addressComponents.postalCode) {
-            const geocoder = new google.maps.Geocoder();
-            geocoder.geocode({ location: { lat, lng } }, (results: any, status) => {
-                if (status === 'OK' && results[0]) {
-                    const postalComponent = results[0].address_components.find((c: any) =>
-                        c.types.includes('postal_code')
-                    );
-                    if (postalComponent) {
-                        formik.setFieldValue("postalCode", postalComponent.long_name);
-                    }
-                }
-            });
-        }
+        formik.setFieldValue("country", addressComponents.country || '');
+        formik.setFieldValue("zipCode", addressComponents.zipCode || '');
     };
 
     useEffect(() => {
@@ -236,30 +171,23 @@ const PartnerForm = () => {
                 formik.setFieldValue(key, selectedUser[key] ?? defaultVal);
             });
 
-            if (selectedUser.openingHours) {
-                formik.setFieldValue('openingTime', selectedUser.openingHours.start || '');
-                formik.setFieldValue('closingTime', selectedUser.openingHours.end || '');
+            if (selectedUser?.profile) {
+                setPreviewImg(IMAGE_BASE_URL + selectedUser.profile);
+                setFileName(selectedUser.profile.split('/').pop() || '');
             }
-
-            if (selectedUser?.profilePicture) {
-                setPreviewImg(IMAGE_BASE_URL + selectedUser.profilePicture);
-                setFileName(selectedUser.profilePicture.split('/').pop() || '');
-            }
-
         }
     }, [selectedUser]);
 
     return (
         <div className="container py-5">
             <BackButton className="mb-4" />
-
             <div className="card shadow-sm rounded-4 p-4 mx-auto" style={{ maxWidth: 600 }}>
-                <h3 className="mb-4 text-center">Partner Registration</h3>
-
+                <h3 className="mb-4 text-center">Customer Registration</h3>
                 <FormikProvider value={formik}>
-                    <Form onSubmit={formik.handleSubmit} placeholder={undefined} onPointerEnterCapture={undefined} onPointerLeaveCapture={undefined}>
+                <Form onSubmit={formik.handleSubmit} placeholder={undefined} onPointerEnterCapture={undefined} onPointerLeaveCapture={undefined}>
+                        {/* Profile Image */}
                         <div className="mb-3">
-                            <label htmlFor="photos" className="form-label fw-semibold">Upload Profile Picture</label>
+                            <label htmlFor="profile" className="form-label fw-semibold">Upload Profile Picture</label>
                             <div className="d-flex align-items-center gap-3">
                                 {previewImg && (
                                     <img
@@ -277,14 +205,13 @@ const PartnerForm = () => {
                                 <div style={{ flex: 1, position: 'relative' }}>
                                     <input
                                         id="hiddenFileInput"
-                                        name="photos"
+                                        name="profile"
                                         type="file"
                                         accept="image/*"
                                         onChange={handleImageChange}
                                         style={{ display: 'none' }}
                                         ref={fileInputRef}
                                     />
-
                                     <input
                                         type="text"
                                         readOnly
@@ -295,87 +222,63 @@ const PartnerForm = () => {
                                     />
                                 </div>
                             </div>
-                            <ErrorMessage name="photos" component="div" className="text-danger small mt-1" />
+                            <ErrorMessage name="profile" component="div" className="text-danger small mt-1" />
                         </div>
-                        <div className='row'>
-                            <div className='col-md-6'>
-                                <div className="mb-3">
-                                    <Field name="name" type="text" label="Full Name" component={FieldInputText} />
-                                </div>
-                            </div>
-                            <div className='col-md-6'>
-                                <div className="mb-3">
-                                    <Field name="email" type="email" label="Email Address" component={FieldInputText} disabled={id ? true : false} />
-                                </div>
-                            </div>
-                        </div>
-                        <div className='row'>
-                            <div className='col-md-6'>
-                                <div className="mb-3">
-                                    <Field name="laundryName" type="text" label="Laundry Name" component={FieldInputText} />
-                                </div>
-                            </div>
-                            <div className='col-md-6'>
-                                <div className="mb-3">
-                                    <Field
-                                        name="phoneNumber"
-                                        type="text"
-                                        label="Phone Number"
-                                        component={FieldInputText}
-                                    // disabled={id ? true : false}
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                        <div className="row">
-                            <div className="col-md-6">
-                                <div className="mb-3">
-                                    <Field name="openingTime" label="Opening Time" component={FieldTimeInput} required />
-                                </div>
-                            </div>
-                            <div className="col-md-6">
-                                <div className="mb-3">
-                                    <Field name="closingTime" label="Closing Time" component={FieldTimeInput} required />
-                                </div>
-                            </div>
 
-                        </div>
-                        <div className="row">
-                            <div className="col-md-6">
-                                <div className="mb-3">
-                                    <Field name="address" label="Address" placeholder="Search for a place"
-                                        component={FieldAddressInput}
-                                        handleLoad={handleLoad}
-                                        handlePlaceChanged={handlePlaceChanged}
-                                    />
-                                </div>
+                        {/* First & Last Name */}
+                        <div className='row'>
+                            <div className='col-md-6'>
+                                <Field name="firstName" type="text" label="First Name" component={FieldInputText} />
                             </div>
-                            <div className="col-md-6">
-                                <div className="mb-3">
-                                    <Field name="street" type="text" label="Street" component={FieldInputText} />
-                                </div>
-                            </div>
-                        </div>
-                        <div className="row">
-                            <div className="col-md-6">
-                                <div className="mb-3">
-                                    <Field name="city" type="text" label="City" component={FieldInputText} />
-                                </div>
-                            </div>
-                            <div className="col-md-6">
-                                <div className="mb-3">
-                                    <Field name="state" type="text" label="State" component={FieldInputText} />
-                                </div>
+                            <div className='col-md-6'>
+                                <Field name="lastName" type="text" label="Last Name" component={FieldInputText} />
                             </div>
                         </div>
 
-                        <div className="mb-3">
-                            <Field name="postalCode" type="text" label="Postal Code" component={FieldInputText} />
+                        <div className='row'>
+                            <div className='col-md-6'>
+                                <Field name="email" type="email" label="Email Address" component={FieldInputText} disabled={!!id} />
+                            </div>
+                            <div className='col-md-6'>
+                                <Field name="phone" type="text" label="Phone Number" component={FieldInputText} />
+                            </div>
+                        </div>
+
+                        {/* Address */}
+                        <div className="row">
+                            <div className="col-md-6">
+                                <Field name="address" label="Address" placeholder="Search for a place"
+                                    component={FieldAddressInput}
+                                    handleLoad={handleLoad}
+                                    handlePlaceChanged={handlePlaceChanged}
+                                />
+                            </div>
+                            <div className="col-md-6">
+                                <Field name="street" type="text" label="Street" component={FieldInputText} />
+                            </div>
+                        </div>
+
+                        <div className="row">
+                            <div className="col-md-6">
+                                <Field name="city" type="text" label="City" component={FieldInputText} />
+                            </div>
+                            <div className="col-md-6">
+                                <Field name="state" type="text" label="State" component={FieldInputText} />
+                            </div>
+                        </div>
+
+                        <div className="row">
+                            <div className="col-md-6">
+                                <Field name="country" type="text" label="Country" component={FieldInputText} />
+                            </div>
+                            <div className="col-md-6">
+                                <Field name="zipCode" type="text" label="Zip Code" component={FieldInputText} />
+                            </div>
                         </div>
 
                         <div className="text-center">
                             <button type="submit" className="gradient-primary py-3 w-100" disabled={formik.isSubmitting}>
-                                {formik.isSubmitting ? 'Saving...' : 'Save Partner'}
+                                {formik.isSubmitting ? 'Saving...' : 'Save Customer'}
                             </button>
                         </div>
                     </Form>
@@ -385,4 +288,4 @@ const PartnerForm = () => {
     );
 };
 
-export { PartnerForm };
+export { CustomerForm };

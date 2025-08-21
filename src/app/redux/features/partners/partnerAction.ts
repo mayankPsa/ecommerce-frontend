@@ -2,13 +2,13 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 import { customAxios } from "../../../utlis/authService";
 import { errorMessage, successMessage } from "../../../utlis/common";
 import { SOME_WENT_WRONG } from "../../../utlis/messages";
-import { setSelectedUser, setTestUser } from "./partnerSlice";
+import { setSelectedUser } from "./partnerSlice";
 
 export const FetchPartners = createAsyncThunk(
   "FetchPartners",
   async ({ page, usersPerPage, query = "" }: any, { rejectWithValue, dispatch, getState }) => {
     try {
-      const response = await customAxios('application/json', dispatch).get(`admin/partners?page=${page}&limit=${usersPerPage}&search=${query}`);
+      const response = await customAxios('application/json', dispatch).get(`admin/customer?page=${page}&limit=${usersPerPage}&search=${query}`);
       return response.data;
     } catch (error: any) {
       errorMessage(error?.response?.data?.responseMessage || SOME_WENT_WRONG)
@@ -21,7 +21,7 @@ export const FetchDetailById = createAsyncThunk(
   "FetchUserDetailById",
   async ({ id }: any, { rejectWithValue, dispatch, getState }) => {
     try {
-      const response = await customAxios('application/json', dispatch).get(`admin/partners/detail/${id}`);
+      const response = await customAxios('application/json', dispatch).get(`admin/customer/detail/${id}`);
       dispatch(setSelectedUser(response.data.data));
       return response.data;
     } catch (error: any) {
@@ -37,7 +37,7 @@ export const updatePartnerStatus = createAsyncThunk(
     try {
       console.log(status,'>>> values >>>')
       const response = await customAxios('', dispatch).put(
-        `admin/partners/update-status/${id}`,
+        `admin/customer/update-status/${id}`,
         { status : status },
         {
           headers: {
@@ -63,7 +63,7 @@ export const updateUserDetail = createAsyncThunk(
   async ({ values, id, navigate }: any, { rejectWithValue, dispatch, getState }) => {
     try {
       const response = await customAxios('', dispatch).put(
-        `admin/partners/edit/${id}`,
+        `admin/customer/edit/${id}`,
         values,
         {
           headers: {
@@ -87,7 +87,7 @@ export const createPartnerAccount = createAsyncThunk(
   async ({ values, navigate }: any, { rejectWithValue, dispatch, getState }) => {
     try {
       const response = await customAxios('', dispatch).post(
-        `admin/partners/create`,
+        `admin/customer/create`,
         values,
         {
           headers: {

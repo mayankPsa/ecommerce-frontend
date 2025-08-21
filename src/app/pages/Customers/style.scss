@@ -185,3 +185,45 @@ h5 {
     font-size: 0.875rem;
   }
   
+.partnersWrapper {
+    .profile-img-container {
+        width: 100px;
+        height: 100px;
+        border-radius: 100px;
+        border: 2px solid #fff;
+        box-shadow: 0 0px 10px rgba(0, 0, 0, 0.3);
+        img {
+            object-fit: cover;
+            width: 100px;
+            height: 100px;
+            border-radius: 100px;
+        }
+    }
+}
+.disabled-btn {
+    opacity: 0.5;
+    pointer-events: none;
+    cursor: not-allowed;
+}
+
+.btn-back {
+    background: linear-gradient(to right, #4facfe, #00f2fe);
+    color: #fff;
+    font-weight: 500;
+    padding: 6px 16px;
+    border-radius: 6px;
+    border: none;
+    display: flex;
+    align-items: center;
+    transition: all 0.2s ease-in-out;
+  
+    &:hover {
+      opacity: 0.9;
+    }
+  
+    svg {
+      margin-right: 6px;
+    }
+  }
+  
+  

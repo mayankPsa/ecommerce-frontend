@@ -91,7 +91,7 @@ const SharedTable = ({ headers, data, renderActions, getDetail, editDetail }) =>
     "photo": "photo",
     "Service Name": "name",
     "Sub Title": "subTitle",
-    "Image": "profilePicture",
+    "Image": "profile",
     "Name": "Name",
     "Phone": "Phone",
     "Email": "Email",
@@ -199,8 +199,8 @@ const SharedTable = ({ headers, data, renderActions, getDetail, editDetail }) =>
         return (
           <img
             src={
-              row.profilePicture
-                ? `${IMAGE_BASE_URL}${row.profilePicture}`
+              row.profile
+                ? `${row.profile}`
                 : toAbsoluteUrl("/media/svg/humans/custom-1.svg")
             }
             alt="User"

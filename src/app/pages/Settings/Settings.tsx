@@ -11,7 +11,6 @@ import {
 } from "../../redux/features/settings/settingAction";
 import { useNavigate, useParams } from "react-router-dom";
 import { FetchPartners } from "../../redux/features/partners/partnerAction";
-import { FetchCustomers } from "../../redux/features/Customers/customerAction";
 import { Fetchcatgories } from "../../redux/features/categories/cateogoriesAction";
 import BackButton from "../../modules/common/BackButton";
 
