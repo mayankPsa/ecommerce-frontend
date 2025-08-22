@@ -33,20 +33,25 @@ const CustomerForm = () => {
     const [fileName, setFileName] = useState<string>('');
     const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+    console.log("Selected User:", selectedUser);
+
     const formInitialValues = {
         email: selectedUser?.email || '',
         firstName: selectedUser?.firstName || '',
         lastName: selectedUser?.lastName || '',
         phone: selectedUser?.phone || '',
         profile: selectedUser?.profile || '',
-        address: selectedUser?.address || '',
-        street: selectedUser?.street || '',
-        city: selectedUser?.city || '',
-        state: selectedUser?.state || '',
-        country: selectedUser?.country || '',
-        zipCode: selectedUser?.zipCode || '',
-        addressType: selectedUser?.addressType || 'home',
-        location: selectedUser?.location || { type: 'Point', coordinates: [0, 0] },
+
+        // Address from addresses[0]
+        addressId: selectedUser?.addresses?.[0]?._id || '',
+        address: selectedUser?.addresses?.[0]?.street || '',
+        street: selectedUser?.addresses?.[0]?.street || '',
+        city: selectedUser?.addresses?.[0]?.city || '',
+        state: selectedUser?.addresses?.[0]?.state || '',
+        country: selectedUser?.addresses?.[0]?.country || '',
+        zipCode: selectedUser?.addresses?.[0]?.zipCode || '',
+        addressType: selectedUser?.addresses?.[0]?.addressType || 'home',
+        location: selectedUser?.addresses?.[0]?.location || { type: 'Point', coordinates: [0, 0] },
     };
 
     const formValidation = Yup.object().shape({
@@ -167,12 +172,28 @@ const CustomerForm = () => {
 
     useEffect(() => {
         if (selectedUser) {
-            Object.entries(formInitialValues).forEach(([key, defaultVal]) => {
-                formik.setFieldValue(key, selectedUser[key] ?? defaultVal);
+            formik.setValues({
+                ...formInitialValues,
+                email: selectedUser?.email || '',
+                firstName: selectedUser?.firstName || '',
+                lastName: selectedUser?.lastName || '',
+                phone: selectedUser?.phone || '',
+                profile: selectedUser?.profile || '',
+
+                // from addresses[0]
+                addressId: selectedUser?.addresses?.[0]?._id || '',
+                address: selectedUser?.addresses?.[0]?.street || '',
+                street: selectedUser?.addresses?.[0]?.street || '',
+                city: selectedUser?.addresses?.[0]?.city || '',
+                state: selectedUser?.addresses?.[0]?.state || '',
+                country: selectedUser?.addresses?.[0]?.country || '',
+                zipCode: selectedUser?.addresses?.[0]?.zipCode || '',
+                addressType: selectedUser?.addresses?.[0]?.addressType || 'home',
+                location: selectedUser?.addresses?.[0]?.location || { type: 'Point', coordinates: [0, 0] },
             });
 
             if (selectedUser?.profile) {
-                setPreviewImg(IMAGE_BASE_URL + selectedUser.profile);
+                setPreviewImg(selectedUser.profile);
                 setFileName(selectedUser.profile.split('/').pop() || '');
             }
         }
